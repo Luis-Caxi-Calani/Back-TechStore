@@ -1,4 +1,5 @@
 ﻿using Back_TechStore.Data;
+using Back_TechStore.Dtos.Producto;
 using Back_TechStore.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -52,27 +53,28 @@ namespace Back_TechStore.Controllers
 
         // PUT: api/Productos/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutProducto(Guid id, Producto producto)
+        public async Task<IActionResult> PutProducto(Guid id, ProductoUpdateDto dto)
         {
-            if (id != producto.Id)
-                return BadRequest();
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            _context.Entry(producto).State = EntityState.Modified;
+            var producto = await _context.Productos.FindAsync(id);
+            if (producto == null)
+                return NotFound();
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_context.Productos.Any(e => e.Id == id))
-                    return NotFound();
-                else
-                    throw;
-            }
+            producto.Nombre = dto.Nombre ?? producto.Nombre;
+            producto.Descripcion = dto.Descripcion ?? producto.Descripcion;
+            producto.Precio = dto.Precio ?? producto.Precio;
+            producto.Categoria = dto.Categoria ?? producto.Categoria;
+            producto.ImagenUrl = dto.ImagenUrl ?? producto.ImagenUrl;
+            producto.Stock = dto.Stock ?? producto.Stock;
+            producto.Activo = dto.Activo ?? producto.Activo;
+
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }
+
 
         // DELETE: api/Productos/5
         [HttpDelete("{id}")]
