@@ -89,5 +89,21 @@ namespace Back_TechStore.Controllers
 
             return NoContent();
         }
+
+        [HttpGet("buscar")]
+        public async Task<ActionResult<IEnumerable<Producto>>> BuscarProductos([FromQuery] string nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre))
+                return BadRequest("Debe proporcionar un nombre para buscar.");
+
+            var productos = await _context.Productos
+                .Where(p => p.Nombre.ToLower().Contains(nombre.ToLower()))
+                .ToListAsync();
+
+            if (productos == null || productos.Count == 0)
+                return NotFound("No se encontraron productos con ese nombre.");
+
+            return Ok(productos);
+        }
     }
 }
