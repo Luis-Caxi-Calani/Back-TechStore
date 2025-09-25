@@ -105,5 +105,25 @@ namespace Back_TechStore.Controllers
 
             return Ok(productos);
         }
+
+        [HttpGet("FindProductos/{terminoBusqueda}")]
+        public async Task<ActionResult<IEnumerable<Producto>>> FindProductos(string terminoBusqueda)
+        {
+            // Validar si el término de búsqueda está vacío
+            if (string.IsNullOrWhiteSpace(terminoBusqueda))
+            {
+                //return Ok(new List<Producto>());
+                return await _context.Productos.ToListAsync();
+            }
+
+            // Limpiar y preparar el término de búsqueda
+            terminoBusqueda = terminoBusqueda.Trim();
+
+            return Ok(await _context.Productos
+               .Where(p => EF.Functions.Like(p.Nombre, $"%{terminoBusqueda}%") ||
+                          EF.Functions.Like(p.Descripcion, $"%{terminoBusqueda}%"))
+               .ToListAsync());
+
+        }
     }
 }
